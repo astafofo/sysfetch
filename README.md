@@ -1,25 +1,38 @@
-# Release DLL — consumer artifact
+# sysfetch
 
-Small repo containing a single prebuilt **Release** DLL (and optional `.lib` / headers) intended to be used by another C++ project. No source or host code is included.
+A minimal Windows command-line system summary showing OS build, native CPU architecture, processor count, memory, uptime, and computer name.
 
-## Contents
-- `releases/` — `MyLib.dll` (Release). May include `MyLib.lib` and `MyLib.h` if provided.
+## Features
 
-## Usage (short)
-- **Link-time**: add `MyLib.lib` to your linker inputs and ship `MyLib.dll` alongside your executable.
-- **Runtime/dynamic load**: use `LoadLibrary` / `GetProcAddress` (Windows) or `dlopen` / `dlsym` (POSIX) to load and call exported functions.
+- Native Windows version and architecture information
+- Physical and available memory
+- System uptime and logical processor count
+- Optional compact ASCII branding
+- Reads Windows APIs only; no telemetry or system changes
 
-Example (Windows):
-```cpp
-#include <windows.h>
-typedef int (__stdcall *Fn_DoWork)(int);
+## Requirements
 
-HMODULE h = LoadLibraryA("MyLib.dll");
-if (h) {
-    Fn_DoWork doWork = (Fn_DoWork)GetProcAddress(h, "DoWork");
-    if (doWork) {
-        int r = doWork(42);
-        // ...
-    }
-    FreeLibrary(h);
-}
+Windows 10 or newer, a C++17 compiler, and CMake 3.16 or newer.
+
+## Installation
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release
+```
+
+## Usage
+
+```powershell
+.\build\Release\sysfetch.exe
+.\build\Release\sysfetch.exe --no-art
+.\build\Release\sysfetch.exe --help
+```
+
+## Migration note
+
+This replaces the previous `Softwares` project with a read-only Windows system information utility. Existing commits remain in history. Historical release assets are unchanged and require separate review before use.
+
+## Author
+
+Astafofo — [GitHub](https://github.com/astafofo) · [Website](https://astafofo-site.vercel.app)
